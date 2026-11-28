@@ -2071,21 +2071,31 @@ lp_feasibility_set_int_t* lp_polynomial_constraint_get_feasible_set_Zp(const lp_
     }
   }
 
-  lp_feasibility_set_int_t *result = sgn_condition == LP_SGN_EQ_0 ? lp_feasibility_set_int_new_empty(K) : lp_feasibility_set_int_new_full(K);
-
-  lp_upolynomial_roots_find_Zp(upoly, &result->elements, &result->size);
+  lp_integer_t *roots = NULL;
+  size_t roots_size = 0;
+  lp_upolynomial_roots_find_Zp(upoly, &roots, &roots_size);
 
 #ifndef NDEBUG
   {
     lp_integer_t tmp;
     lp_integer_construct(&tmp);
-    for (size_t i = 0; i < result->size; ++i) {
-      lp_upolynomial_evaluate_at_integer(upoly, &result->elements[i], &tmp);
+    for (size_t i = 0; i < roots_size; ++i) {
+      lp_upolynomial_evaluate_at_integer(upoly, &roots[i], &tmp);
       assert(lp_integer_is_zero(lp_upolynomial_ring(upoly) , &tmp));
     }
     lp_integer_destruct(&tmp);
   }
 #endif
+
+  // The root finder returns the roots in no fixed order. The set must keep
+  // its elements sorted and unique, so build it with the sorting constructor.
+  bool inverted = sgn_condition != LP_SGN_EQ_0;
+  lp_feasibility_set_int_t *result = lp_feasibility_set_int_new_from_integer(K, roots, roots_size, inverted);
+
+  for (size_t i = 0; i < roots_size; ++i) {
+    lp_integer_destruct(&roots[i]);
+  }
+  free(roots);
 
   lp_upolynomial_delete(upoly);
   return result;
