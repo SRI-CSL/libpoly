@@ -111,6 +111,9 @@ lp_feasibility_set_int_t* lp_feasibility_set_int_new_copy(const lp_feasibility_s
 static
 void lp_feasibility_set_int_destruct(lp_feasibility_set_int_t* set) {
   lp_int_ring_detach(set->K);
+  for (size_t i = 0; i < set->size; ++ i) {
+    lp_integer_destruct(set->elements + i);
+  }
   free(set->elements);
 }
 
@@ -213,7 +216,7 @@ void lp_feasibility_set_int_pick_value(const lp_feasibility_set_int_t* set, lp_i
     size_t pos = rand() % set->size;
     lp_integer_assign(lp_Z, value, set->elements + pos);
   } else {
-    lp_integer_construct_from_int(lp_Z, value, 0);
+    lp_integer_assign_int(lp_Z, value, 0);
     // check 0
     if (!lp_feasibility_set_int_find(set, value)) {
       return;
@@ -400,6 +403,9 @@ void lp_feasibility_set_int_invert(lp_feasibility_set_int_t *set) {
     }
   }
 
+  for (size_t i = 0; i < set->size; ++ i) {
+    lp_integer_destruct(old + i);
+  }
   free(old);
   set->elements = new;
   set->size = cnt;

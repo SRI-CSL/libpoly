@@ -706,7 +706,8 @@ TEST_CASE("feasibility_set_int::pick") {
     CHECK((pick == 1 || pick == 2));
   }
   SUBCASE("feasibility_set_int::pick_inv") {
-    Integer pick;
+    // pick holds a value, so pick_value must assign to it, not construct it
+    Integer pick(5);
     lp_feasibility_set_int_pick_value(set1_inv, pick.get_internal());
     CHECK((pick == 1 || pick == 2));
   }
@@ -795,6 +796,29 @@ TEST_CASE("feasibility_set_int::constraint_Zp_roots") {
     lp_feasibility_set_int_t *ne = lp_polynomial_constraint_get_feasible_set_Zp(q, LP_SGN_NE_0, 0, M);
     CHECK(lp_feasibility_set_int_is_empty(eq));
     CHECK(lp_feasibility_set_int_is_full(ne));
+    lp_feasibility_set_int_delete(eq);
+    lp_feasibility_set_int_delete(ne);
+    lp_polynomial_delete(q);
+  }
+  SUBCASE("feasibility_set_int::constraint_Zp_roots::degree_0") {
+    // q = x*y with y = 0 is the zero polynomial in x
+    lp_variable_t x = lp_variable_db_new_variable(var_db, "x");
+    lp_variable_order_push(var_order, x);
+    Integer one(1);
+    lp_polynomial_t *q = lp_polynomial_alloc();
+    lp_polynomial_construct_simple(q, ctx, one.get_internal(), x, 1);
+    lp_polynomial_t *m = lp_polynomial_alloc();
+    lp_polynomial_construct_simple(m, ctx, one.get_internal(), y, 1);
+    lp_polynomial_mul(q, q, m);
+    lp_polynomial_delete(m);
+    lp_value_t zero;
+    lp_value_construct_int(&zero, 0);
+    lp_assignment_set_value(M, y, &zero);
+    lp_value_destruct(&zero);
+    lp_feasibility_set_int_t *eq = lp_polynomial_constraint_get_feasible_set_Zp(q, LP_SGN_EQ_0, 0, M);
+    lp_feasibility_set_int_t *ne = lp_polynomial_constraint_get_feasible_set_Zp(q, LP_SGN_NE_0, 0, M);
+    CHECK(lp_feasibility_set_int_is_full(eq));
+    CHECK(lp_feasibility_set_int_is_empty(ne));
     lp_feasibility_set_int_delete(eq);
     lp_feasibility_set_int_delete(ne);
     lp_polynomial_delete(q);
