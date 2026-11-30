@@ -706,7 +706,8 @@ TEST_CASE("feasibility_set_int::pick") {
     CHECK((pick == 1 || pick == 2));
   }
   SUBCASE("feasibility_set_int::pick_inv") {
-    Integer pick;
+    // pick holds a value, so pick_value must assign to it, not construct it
+    Integer pick(5);
     lp_feasibility_set_int_pick_value(set1_inv, pick.get_internal());
     CHECK((pick == 1 || pick == 2));
   }
@@ -715,4 +716,118 @@ TEST_CASE("feasibility_set_int::pick") {
   lp_feasibility_set_int_delete(set1_inv);
 
   CHECK_EQ(K.get_internal()->ref_count, 1);
+}
+
+TEST_CASE("feasibility_set_int::constraint_Zp_roots") {
+  // Fields of size 1000 or more use the Rabin root finder, which returns
+  // the roots in no fixed order. The feasible set must still keep its
+  // elements sorted and unique, because lookup uses binary search.
+  lp_integer_t prime;
+  lp_integer_construct_from_int(lp_Z, &prime, 1019);
+  lp_int_ring_t *K = lp_int_ring_create(&prime, 1);
+  lp_integer_destruct(&prime);
+
+  lp_variable_db_t *var_db = lp_variable_db_new();
+  lp_variable_order_t *var_order = lp_variable_order_new();
+  lp_variable_t y = lp_variable_db_new_variable(var_db, "y");
+  lp_variable_order_push(var_order, y);
+  lp_polynomial_context_t *ctx = lp_polynomial_context_new(K, var_db, var_order);
+
+  // p = -y^3 + y^2 - 2y = -y (y^2 - y + 2), roots 0, -216 and 217 mod 1019
+  lp_polynomial_t *p = lp_polynomial_new(ctx);
+  const int coeffs[] = { -1, 1, -2 };
+  const unsigned degrees[] = { 3, 2, 1 };
+  for (int i = 0; i < 3; ++i) {
+    lp_integer_t c;
+    lp_integer_construct_from_int(K, &c, coeffs[i]);
+    lp_polynomial_t *m = lp_polynomial_alloc();
+    lp_polynomial_construct_simple(m, ctx, &c, y, degrees[i]);
+    lp_polynomial_add(p, p, m);
+    lp_polynomial_delete(m);
+    lp_integer_destruct(&c);
+  }
+
+  lp_assignment_t *M = lp_assignment_new(var_db);
+  const int roots[] = { 0, -216, 217 };
+
+  SUBCASE("feasibility_set_int::constraint_Zp_roots::ne") {
+    lp_feasibility_set_int_t *set = lp_polynomial_constraint_get_feasible_set_Zp(p, LP_SGN_NE_0, 0, M);
+    CHECK(set->inverted);
+    CHECK_EQ(set->size, 3);
+    for (size_t i = 1; i < set->size; ++i) {
+      CHECK(lp_integer_cmp(lp_Z, set->elements + i - 1, set->elements + i) < 0);
+    }
+    for (int r : roots) {
+      Integer v(r);
+      CHECK_FALSE(lp_feasibility_set_int_contains(set, v.get_internal()));
+    }
+    Integer pick;
+    lp_feasibility_set_int_pick_value(set, pick.get_internal());
+    CHECK((pick != 0 && pick != -216 && pick != 217));
+    lp_feasibility_set_int_delete(set);
+  }
+  SUBCASE("feasibility_set_int::constraint_Zp_roots::eq") {
+    lp_feasibility_set_int_t *set = lp_polynomial_constraint_get_feasible_set_Zp(p, LP_SGN_EQ_0, 0, M);
+    CHECK_FALSE(set->inverted);
+    CHECK_EQ(set->size, 3);
+    for (size_t i = 1; i < set->size; ++i) {
+      CHECK(lp_integer_cmp(lp_Z, set->elements + i - 1, set->elements + i) < 0);
+    }
+    for (int r : roots) {
+      Integer v(r);
+      CHECK(lp_feasibility_set_int_contains(set, v.get_internal()));
+    }
+    lp_feasibility_set_int_delete(set);
+  }
+  SUBCASE("feasibility_set_int::constraint_Zp_roots::no_roots") {
+    // q = y^2 + 1 has no roots mod 1019, because 1019 = 3 mod 4
+    lp_polynomial_t *q = lp_polynomial_new(ctx);
+    const unsigned q_degrees[] = { 2, 0 };
+    for (int i = 0; i < 2; ++i) {
+      lp_integer_t c;
+      lp_integer_construct_from_int(K, &c, 1);
+      lp_polynomial_t *m = lp_polynomial_alloc();
+      lp_polynomial_construct_simple(m, ctx, &c, y, q_degrees[i]);
+      lp_polynomial_add(q, q, m);
+      lp_polynomial_delete(m);
+      lp_integer_destruct(&c);
+    }
+    lp_feasibility_set_int_t *eq = lp_polynomial_constraint_get_feasible_set_Zp(q, LP_SGN_EQ_0, 0, M);
+    lp_feasibility_set_int_t *ne = lp_polynomial_constraint_get_feasible_set_Zp(q, LP_SGN_NE_0, 0, M);
+    CHECK(lp_feasibility_set_int_is_empty(eq));
+    CHECK(lp_feasibility_set_int_is_full(ne));
+    lp_feasibility_set_int_delete(eq);
+    lp_feasibility_set_int_delete(ne);
+    lp_polynomial_delete(q);
+  }
+  SUBCASE("feasibility_set_int::constraint_Zp_roots::degree_0") {
+    // q = x*y with y = 0 is the zero polynomial in x
+    lp_variable_t x = lp_variable_db_new_variable(var_db, "x");
+    lp_variable_order_push(var_order, x);
+    Integer one(1);
+    lp_polynomial_t *q = lp_polynomial_alloc();
+    lp_polynomial_construct_simple(q, ctx, one.get_internal(), x, 1);
+    lp_polynomial_t *m = lp_polynomial_alloc();
+    lp_polynomial_construct_simple(m, ctx, one.get_internal(), y, 1);
+    lp_polynomial_mul(q, q, m);
+    lp_polynomial_delete(m);
+    lp_value_t zero;
+    lp_value_construct_int(&zero, 0);
+    lp_assignment_set_value(M, y, &zero);
+    lp_value_destruct(&zero);
+    lp_feasibility_set_int_t *eq = lp_polynomial_constraint_get_feasible_set_Zp(q, LP_SGN_EQ_0, 0, M);
+    lp_feasibility_set_int_t *ne = lp_polynomial_constraint_get_feasible_set_Zp(q, LP_SGN_NE_0, 0, M);
+    CHECK(lp_feasibility_set_int_is_full(eq));
+    CHECK(lp_feasibility_set_int_is_empty(ne));
+    lp_feasibility_set_int_delete(eq);
+    lp_feasibility_set_int_delete(ne);
+    lp_polynomial_delete(q);
+  }
+
+  lp_assignment_delete(M);
+  lp_polynomial_delete(p);
+  lp_polynomial_context_detach(ctx);
+  lp_variable_order_detach(var_order);
+  lp_variable_db_detach(var_db);
+  lp_int_ring_detach(K);
 }
