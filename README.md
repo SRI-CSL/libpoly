@@ -11,6 +11,14 @@ are symbolic reasoning engines, such as SMT solvers, that need to reason about
 polynomial constraints. It is research software under development, so the
 features and the API might change rapidly.
 
+## License
+
+LibPoly, including the Polyxx C++ wrapper and its public headers, is licensed
+under the GNU Lesser General Public License, version 3 or later
+(LGPL-3.0-or-later). Some bundled third-party code keeps its own license. See
+[LICENSING.md](LICENSING.md) for details, the third-party notices and license
+texts, and how this applies to the v0.2.1 sources.
+
 ## Prerequisites
 
 To compile on an Ubuntu machine you can install the prerequisites with

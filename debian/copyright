@@ -1,13 +1,52 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: libpoly
-Upstream-Contact: Dejan Jovanović <dejan.jovanovic@sri.com>
+Upstream-Contact: SRI Formal Methods <fm-licensing@csl.sri.com>
 Source: https://github.com/SRI-CSL/libpoly
 
 Files: *
 Copyright: 2017 SRI International
-License: GPL-3+
+           Other LibPoly contributors; see source-file notices and LICENSING.md
+License: LGPL-3+
+Comment:
+ The SRI attribution is kept from the original packaging. It does not claim
+ that SRI exclusively owns every file; individual file notices and the
+ entries below qualify it. Holders and years for contributions without their
+ own notice are not fully recorded in the source.
 
-License: GPL-3+
+Files: src/polyxx/* include/polyxx/* include/polyxx.h
+Copyright: Holders and years are not stated individually in these files.
+License: LGPL-3+
+Comment:
+ Polyxx is covered by the LibPoly project license; see LICENSING.md for the
+ basis and the limits of Git authorship metadata. This entry does not claim
+ that all Polyxx copyrights were assigned to SRI.
+
+Files: src/utils/open_memstream.c
+Copyright: The upstream memstream 0.1 file carries no copyright notice.
+License: Expat and LGPL-3+
+Comment:
+ The implementation comes from Ian Piumarta's memstream 0.1, which its author
+ states is MIT-licensed. LibPoly's adaptations are under the project license.
+ See licenses/memstream-NOTICE.txt for the upstream source, the MIT text and
+ the change to the introductory comment.
+
+Files: src/utils/u_memstream.c src/utils/u_memstream.h
+Copyright: 2020 Lag Free Games, LLC
+License: Expat-Mesa
+Comment:
+ Adapted from Mesa. The existing source notices are preserved verbatim and
+ reproduced in licenses/MIT-u_memstream.txt, including the VMware wording.
+
+Files: test/polyxx/doctest.h
+Copyright: 2016-2021 Viktor Kirilov
+           Catch and lest contributors identified in the header acknowledgments
+License: Expat and BSL-1.0
+Comment:
+ doctest 2.4.10 with the local PowerPC debug-break branch. Its header identifies
+ reused Catch and lest code under the Boost Software License. The complete
+ texts are also supplied in licenses/MIT-doctest.txt and licenses/BSL-1.0.txt.
+
+License: LGPL-3+
  LibPoly is free software: you can redistribute it and/or modify
  it under the terms of the GNU Lesser General Public License as published by
  the Free Software Foundation, either version 3 of the License, or
@@ -18,6 +57,72 @@ License: GPL-3+
  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  GNU Lesser General Public License for more details.
  .
- On Debian systems, the full text of the GNU General Public
- License version 3 can be found in the file
- `/usr/share/common-licenses/GPL-3'.
+ On Debian systems, the full text of the GNU Lesser General Public License
+ version 3 is in `/usr/share/common-licenses/LGPL-3'. It incorporates the GNU
+ General Public License version 3, in `/usr/share/common-licenses/GPL-3'.
+ This source tree supplies both texts in LICENCE and licenses/GPL-3.0.txt.
+
+License: Expat
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+ of the Software, and to permit persons to whom the Software is furnished to do
+ so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included in all
+ copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ SOFTWARE.
+
+License: Expat-Mesa
+ Permission is hereby granted, free of charge, to any person obtaining a
+ copy of this software and associated documentation files (the
+ "Software"), to deal in the Software without restriction, including
+ without limitation the rights to use, copy, modify, merge, publish,
+ distribute, sub license, and/or sell copies of the Software, and to
+ permit persons to whom the Software is furnished to do so, subject to
+ the following conditions:
+ .
+ The above copyright notice and this permission notice (including the
+ next paragraph) shall be included in all copies or substantial portions
+ of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+ OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT.
+ IN NO EVENT SHALL VMWARE AND/OR ITS SUPPLIERS BE LIABLE FOR
+ ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+License: BSL-1.0
+ Boost Software License - Version 1.0 - August 17th, 2003
+ .
+ Permission is hereby granted, free of charge, to any person or organization
+ obtaining a copy of the software and accompanying documentation covered by
+ this license (the "Software") to use, reproduce, display, distribute,
+ execute, and transmit the Software, and to prepare derivative works of the
+ Software, and to permit third-parties to whom the Software is furnished to
+ do so, all subject to the following:
+ .
+ The copyright notices in the Software and this entire statement, including
+ the above license grant, this restriction and the following disclaimer,
+ must be included in all copies of the Software, in whole or in part, and
+ all derivative works of the Software, unless such copies or derivative
+ works are solely in the form of machine-executable object code generated by
+ a source language processor.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE, TITLE AND NON-INFRINGEMENT. IN NO EVENT
+ SHALL THE COPYRIGHT HOLDERS OR ANYONE DISTRIBUTING THE SOFTWARE BE LIABLE
+ FOR ANY DAMAGES OR OTHER LIABILITY, WHETHER IN CONTRACT, TORT OR OTHERWISE,
+ ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+ DEALINGS IN THE SOFTWARE.
