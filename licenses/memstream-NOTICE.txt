@@ -1,0 +1,55 @@
+memstream 0.1 in LibPoly: provenance and license
+================================================
+
+The implementation in src/utils/open_memstream.c comes from memstream 0.1
+by Ian Piumarta, first released 2013-08-17:
+
+  https://www.piumarta.com/software/memstream/
+  https://www.piumarta.com/software/memstream/memstream-0.1.tar.gz
+
+The author's distribution page states: "memstream is distributed under the
+MIT license." The upstream archive has four files: Makefile, memstream.c,
+memstream.h and test.c. None of them carries a copyright or permission
+notice, and there is no separate license file. No copyright statement or
+year has been invented for it here.
+
+Upstream memstream.c: 6,234 bytes; SHA-256
+d1723cd8f3613a2e591061feac5557056d150f355a03e69a3d9e91a085a539ee
+
+LibPoly imported the implementation in commit
+53d544c110acfbf6e755d3810f021aa16d020c37, adding a HAVE_OPEN_MEMSTREAM
+guard, adjusting the header include and removing trailing whitespace.
+Later LibPoly changes added a Windows stub and closing-guard comments.
+
+The documentation correction dated 2026-12-01 replaces only the
+introductory manual-style comment with new text describing the code; the
+implementation and guards are unchanged. Permission for the removed text
+has not been established, this notice does not claim any, and the text is
+not reproduced here. Historical Git objects and tags are unchanged.
+
+The MIT grant concerns Piumarta's contribution. LibPoly's adaptations keep
+the project's LGPL-3.0-or-later terms. This notice does not attribute
+Piumarta's work to SRI or relicense LibPoly as a whole.
+The conditional fallback, including its Windows stub, is unchanged.
+
+The standard MIT (Expat) permission text follows. It is included because
+the author designates memstream as MIT-licensed; it does not come from the
+upstream files, which contain no notice.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

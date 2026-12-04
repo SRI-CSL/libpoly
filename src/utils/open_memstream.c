@@ -1,49 +1,17 @@
 #ifndef HAVE_OPEN_MEMSTREAM
 
-/* Compile this file and link the object with your program.  On a recent
- * GNU/Linux machine the object file will be empty.  On anything derived from
- * 4.4BSD (Darwin, the Three BSDs, etc.) it will contain an implementation of
- * open_memstream() as described in the POSIX and Linux manual pages.  On
- * anything else it will probably cause a compilation error.
+/*
+ * LibPoly portability fallback for a stdio stream backed by heap storage.
+ * Its callbacks manage the buffer, cursor and reported byte count. The buffer
+ * outlives the stream; the caller releases it with free(). The Windows branch
+ * below is a stub.
  *
- * ----------------------------------------------------------------------------
+ * The implementation derives from Ian Piumarta's memstream 0.1 (MIT).
+ * See licenses/memstream-NOTICE.txt for provenance, licensing, and the scope
+ * of LibPoly's adaptations.
  *
- * OPEN_MEMSTREAM(3)      BSD and Linux Library Functions     OPEN_MEMSTREAM(3)
- *
- * SYNOPSIS
- *     #include "memstream.h"
- *
- *     FILE *open_memstream(char **bufp, size_t *sizep);
- *
- * DESCRIPTION
- *     The open_memstream()  function opens a  stream for writing to  a buffer.
- *     The   buffer  is   dynamically  allocated   (as  with   malloc(3)),  and
- *     automatically grows  as required.  After closing the  stream, the caller
- *     should free(3) this buffer.
- *
- *     When  the  stream is  closed  (fclose(3))  or  flushed (fflush(3)),  the
- *     locations  pointed  to  by  bufp  and  sizep  are  updated  to  contain,
- *     respectively,  a pointer  to  the buffer  and  the current  size of  the
- *     buffer.  These values  remain valid only as long  as the caller performs
- *     no further output  on the stream.  If further  output is performed, then
- *     the  stream  must  again  be  flushed  before  trying  to  access  these
- *     variables.
- *
- *     A null byte  is maintained at the  end of the buffer.  This  byte is not
- *     included in the size value stored at sizep.
- *
- *     The stream's  file position can  be changed with fseek(3)  or fseeko(3).
- *     Moving the file position past the  end of the data already written fills
- *     the intervening space with zeros.
- *
- * RETURN VALUE
- *     Upon  successful  completion open_memstream()  returns  a FILE  pointer.
- *     Otherwise, NULL is returned and errno is set to indicate the error.
- *
- * CONFORMING TO
- *     POSIX.1-2008
- *
- * ----------------------------------------------------------------------------
+ * LibPoly documentation update, 2026-12-01: replaced the introductory prose;
+ * no executable code or conditional-compilation directive was changed.
  */
 
 #include "utils/open_memstream.h"
